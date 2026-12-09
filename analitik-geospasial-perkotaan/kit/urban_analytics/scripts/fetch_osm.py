@@ -16,7 +16,6 @@ from pathlib import Path
 
 import geopandas as gpd
 import osmnx as ox
-import pandas as pd
 
 ox.settings.use_cache = True
 ox.settings.cache_folder = "data/cache/osmnx"

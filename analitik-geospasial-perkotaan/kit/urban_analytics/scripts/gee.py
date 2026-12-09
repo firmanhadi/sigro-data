@@ -8,7 +8,6 @@ import json
 import os
 
 import ee
-import geopandas as gpd
 
 
 def init():
