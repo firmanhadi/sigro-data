@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# commit-msg: subject must be "<scope>: <description>", scope = a course folder or a tooling scope.
+# Enable once per clone:  git config core.hooksPath .githooks
+msg_file="$1"
+subject=$(grep -v '^#' "$msg_file" | head -n 1)
+
+case "$subject" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *|amend!\ *) exit 0 ;;
+esac
+
+root=$(git rev-parse --show-toplevel)
+scope="${subject%%:*}"
+desc="${subject#*:}"
+
+valid=0
+case "$scope" in
+  repo|readme|harness|ci|scripts) valid=1 ;;
+  *) [ -n "$scope" ] && [ "$scope" != "$subject" ] && [ -d "$root/$scope" ] && [ "${scope#.}" = "$scope" ] && valid=1 ;;
+esac
+
+if [ "$valid" -ne 1 ] || [ "${desc# }" = "$desc" ] || [ -z "${desc# }" ]; then
+  echo "commit-msg: subject must look like '<scope>: <description>'" >&2
+  echo "  scope = a course folder (e.g. peta-risiko-dbd) or one of: repo, readme, harness, ci, scripts" >&2
+  echo "  got:    $subject" >&2
+  exit 1
+fi
+
+if [ ${#subject} -gt 120 ]; then
+  echo "commit-msg: subject is ${#subject} characters; keep it under 120 and put details in the body." >&2
+  exit 1
+fi
+exit 0

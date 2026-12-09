@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# pre-push: run the full repo checks before anything leaves this machine, and refuse direct pushes to main.
+# Enable once per clone:  git config core.hooksPath .githooks
+root=$(git rev-parse --show-toplevel)
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo "pre-push: push a branch and merge it on GitHub; direct pushes to ${remote_ref#refs/heads/} are refused." >&2
+      exit 1 ;;
+  esac
+done
+
+if ! python3 "$root/scripts/check.py"; then
+  echo "pre-push: scripts/check.py failed; fix the problems above before pushing." >&2
+  exit 1
+fi
